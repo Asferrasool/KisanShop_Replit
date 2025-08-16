@@ -1,0 +1,131 @@
+PROJECT: "KisanShop" — Shop Management System for small agro-input retailer (Chichawatni, Pakistan)
+
+GOAL
+Build a web + mobile (PWA) shop-management system to automate purchases, inventory, sales, credit, invoicing and regulatory reporting for a small agricultural input shop selling fertilizers, pesticides, seeds and allied products in Chichawatni, Punjab, Pakistan.
+
+TARGET USERS
+- Shop owner / manager (admin)
+- Cashier / sales staff
+- Storekeeper (receives goods)
+- Field salesman / delivery rider (mobile)
+- Accountant (optional)
+
+PRIORITY
+- MVP (Phase 1): Core inventory, sales (cash/credit), supplier purchases, customer credit ledger, invoicing (print & WhatsApp/SMS), basic reports, offline mode for sales. 
+- Phase 2: Integrations (Easypaisa/JazzCash/Gateways), batch/expiry controls, SDS & pesticide registration details, supplier credit, purchase orders, seasonal forecasting, barcode/QR, mobile app for field sales, regulatory report generation, accounting export.
+- Phase 3: Multi-branch, loyalty/bulk-pricing, BI dashboards, API for wholesalers, POS hardware integrations.
+
+FUNCTIONAL REQUIREMENTS (detailed)
+1. Product & inventory
+  - SKU, name (Urdu + English), brand, category (fertilizer/pesticide/seed), pack-size (kg/g/l), unit (kg, gm, L, ml), barcode/QR, HSN/Tax code field, pesticide registration number, SDS link/image, MSDS document store.
+  - Track stock by batch number, supplier invoice, manufacturing & expiry date, purchase rate, landed cost, markup, selling price.
+  - FIFO and FEFO options; automatic expiry alerts (configurable).
+  - Minimum stock & auto-reorder suggestion (by lead time & seasonal demand).
+
+2. Purchase & supplier management
+  - Create Purchase Orders, Receive Goods (GRN), attach supplier invoice (photo/PDF), compute landed cost, record supplier payment terms and outstanding.
+  - Supplier master: name, NTN (if any), phone, visiting day, usual lead time, preferred payment methods.
+  - Record returns to supplier and credit notes.
+
+3. Sales & POS
+  - Simple POS: add items, apply quantity/pack-size conversions, compute totals, taxes, discounts, print thermal invoice (Urdu-English templates).
+  - Payment modes: cash, mobile wallets (Easypaisa/JazzCash), bank transfer, cheque, credit account.
+  - Support partial payments and advances.
+  - Option to print barcode labels or QR on invoice; print receipts on thermal printers.
+
+4. Customer (Farmer) & credit ledger
+  - Customer profile: name, CNIC (optional), phone, village, crop(s), farmer notes, default credit limit, risk level.
+  - Sales on credit: create sale, mark payment terms (due days), generate due reminders (SMS/WhatsApp) and aging report.
+  - Aging buckets (0-30,31-60,61-90,90+) and collections tracking.
+  - Ability to link multiple phone numbers and accept group/family accounts.
+
+5. Regulatory & safety
+  - Store dealer/distributor registration numbers (for pesticides) and attachments; generate forms needed by Punjab pesticide authorities (e.g., dealer registration renewal, sale logs).
+  - Maintain SDS/MSDS for each pesticide; show in POS and on printed documents.
+  - Store import/batch paperwork for traceability.
+
+6. Reporting & analytics
+  - Sales by product, by crop-season, by customer, margin, daily cashbook, tax summary, supplier ledger, inventory ageing, expiring batches.
+  - Seasonal demand forecast tool: allow selecting crop + sowing window → recommend reorder quantities.
+  - Export to Excel/CSV; Ready-to-send summary reports for accountant.
+
+7. Integrations
+  - Payment: Easypaisa/JazzCash (or generic mobile wallet + bank transfer QR), and ability to record manual mobile transfers.
+  - SMS & WhatsApp: automatic invoice SMS/WhatsApp (use templates) and due reminders.
+  - Accounting export (CSV) to local accounting software / QuickBooks format.
+  - Optional hardware: thermal printer (ESC/POS), barcode scanner input via keyboard, optional POS device.
+
+8. Mobile & offline
+  - PWA / Android app for field sales & delivery: sync orders, take payments, record signatures/photos.
+  - Offline-first for sales: local cache, sync when online (conflict resolution rules: server wins but show warnings).
+  - Light UI for low-bandwidth; Urdu support for key screens.
+
+9. Security & compliance
+  - Role-based access: Admin, Sales, Storekeeper, Accountant.
+  - Audit trail for all changes (who, when).
+  - Data encryption at rest (sensitive customer data) and in transit (HTTPS).
+  - Backup & export: scheduled DB backup and manual export.
+
+10. UX & Localization
+  - Bilingual (Urdu/English); Urdu printed invoices that are professional and legible.
+  - Simple icons, large buttons for older users.
+  - Training mode & inline help.
+
+DATA MODEL SUGGESTIONS (main entities; fields)
+- Product: id, sku, name_en, name_ur, brand, category, pack_size, unit, barcode, hsn_code, pesticide_reg_no, sds_url.
+- Batch: id, product_id, batch_no, mfg_date, expiry_date, qty_received, qty_available, supplier_invoice_id.
+- Supplier: id, name, phone, address, ntn, lead_time_days, payment_terms.
+- Customer: id, name, phone[], village, crops[], credit_limit, balance.
+- PurchaseOrder / GRN / SupplierInvoice: lines with product, batch when received, landed_cost.
+- Sale: id, date, customer_id (nullable), lines, payment(s), invoice_no, printed_copy.
+- Payment: id, sale_id / supplier_id, amount, method, reference_no.
+- AuditLog: entity_type, entity_id, user_id, action, timestamp, old/new_value.
+
+WORKFLOWS (short)
+- Receiving stock: create PO → receive goods (GRN) → capture supplier invoice image → allocate batches → update stock.
+- Sale on credit: create order → choose customer credit account → split payment if partial → generate invoice → schedule due reminders.
+- Returns: customer returns product → accept return with batch reference → update stock & create debit/credit notes.
+- Regulatory export: filter sales of pesticides by registration no and date range → printable register (for authority submission).
+
+NON-FUNCTIONAL
+- Light footprint, works on 2G/3G (sync model), database scalable (start with SQLite/Postgres), server options: hosted SaaS or local (shop’s PC) with remote backup.
+- SLA: daily backups, data export, and easy recovery.
+
+TECH & ARCHITECTURE RECOMMENDATIONS
+- Backend: ASP.NET Core / Node.js (your preference) + PostgreSQL.
+- Frontend: Angular or React PWA (mobile-friendly).
+- Mobile: PWA + small Android app for offline-first sales.
+- Integrations: Twilio/any SMS provider for SMS, WhatsApp Business API (for bigger shops) or use click-to-chat templates for invoices.
+
+ACCEPTANCE CRITERIA (MVP)
+- Create products, record purchases (with batch and invoice), and perform sales with printed invoice.  
+- Ability to sell on credit and show outstanding customer balance and aging.  
+- Offline sales with successful sync and no data loss.  
+- SMS/WhatsApp invoice sending works for one sample customer.  
+- Expiry alert for batches within configurable threshold.
+
+REPORTS & KPIs
+- Days of stock left (by SKU), top 10 SKUs by sales, monthly cashflow, customers with overdue >30 days, supplier lead time variance.
+
+UI/PRINT/EXPORT
+- Thermal invoice template (Urdu + English); PDF export for invoices and regulatory registers; CSV export for accountant.
+
+ADDITIONAL NOTES FOR DEVELOPERS
+- Keep workflows minimal: flows must be doable by non-tech-savvy users.  
+- Localize number formats (PKR) and calendars.  
+- Provide a CSV import tool for product & opening stock to onboard shop quickly.
+
+SAMPLE USER STORIES
+- As a cashier, I want to sell a pack of urea, record partial mobile wallet payment and outstanding balance, then send invoice via WhatsApp.  
+- As a storekeeper, I want to receive supplier goods, attach supplier invoice photo and assign batches so I can track expiry.  
+- As owner, I want a daily sales summary every morning via WhatsApp.
+
+DELIVERABLES
+- MVP deployed on a test URL + Android PWA build + instructions for thermal printer setup + an onboarding CSV template + a 1-page admin guide in Urdu.
+
+PRIORITISED ROADMAP
+- Week 0-2: Requirements refinement, UI mockups (Urdu + English).  
+- Week 3-8: MVP (inventory, purchases, sales, credit, printing, offline).  
+- Week 9-12: Integrations (payments/SMS), batch expiry & SDS, forecasting & reports.
+
+End of prompt.
