@@ -26,7 +26,7 @@ export function Cart({
   tax,
   grandTotal
 }: CartProps) {
-  const [selectedCustomer, setSelectedCustomer] = useState<string>("");
+  const [selectedCustomer, setSelectedCustomer] = useState<string>("walk-in");
   const [paymentMethod, setPaymentMethod] = useState<string>("cash");
 
   const { data: customers = [] } = useQuery<Customer[]>({
@@ -34,7 +34,7 @@ export function Cart({
   });
 
   const handleCompleteSale = () => {
-    onCompleteSale(selectedCustomer || undefined, paymentMethod);
+    onCompleteSale(selectedCustomer === "walk-in" ? undefined : selectedCustomer, paymentMethod);
   };
 
   const paymentMethods = [
@@ -115,7 +115,7 @@ export function Cart({
               <SelectValue placeholder="Walk-in Customer" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Walk-in Customer</SelectItem>
+              <SelectItem value="walk-in">Walk-in Customer</SelectItem>
               {customers.map((customer) => (
                 <SelectItem key={customer.id} value={customer.id}>
                   {customer.name} - {customer.village}

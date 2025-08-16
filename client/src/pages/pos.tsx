@@ -97,7 +97,7 @@ export default function POS() {
     }
 
     const customer = customerId ? customers.find(c => c.id === customerId) : null;
-    setSaleCustomer(customer);
+    setSaleCustomer(customer || null);
 
     const subtotal = getTotal();
     const tax = getTax();

@@ -46,10 +46,10 @@ export function Sidebar() {
           const isActive = location === item.href;
           return (
             <Link key={item.name} href={item.href}>
-              <a
+              <div
                 data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
                 className={cn(
-                  "flex items-center space-x-3 p-3 rounded-lg transition-colors",
+                  "flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer",
                   isActive
                     ? "bg-primary/10 text-primary border border-primary/20 font-medium"
                     : "text-slate-600 hover:bg-slate-100"
@@ -57,7 +57,7 @@ export function Sidebar() {
               >
                 <item.icon className="h-5 w-5" />
                 <span>{item.name}</span>
-              </a>
+              </div>
             </Link>
           );
         })}
